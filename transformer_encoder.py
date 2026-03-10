@@ -160,3 +160,75 @@ def feed_forward(x, W1, b1, W2, b2):
 
 print("=== Passo 2.3: Feed-Forward Network implementada ===")
 print()
+
+# ==============================================================================
+# PASSO 3: Empilhando N=6 Camadas do Encoder
+# ==============================================================================
+
+N = 6  # número de camadas do encoder
+
+# Inicializar pesos aleatórios para cada uma das N camadas
+# Cada camada tem seu próprio conjunto de pesos independentes
+layers_params = []
+for i in range(N):
+    params = {
+        # Pesos da Multi-Head Attention
+        "W_Q": np.random.randn(d_model, d_model) * 0.1,
+        "W_K": np.random.randn(d_model, d_model) * 0.1,
+        "W_V": np.random.randn(d_model, d_model) * 0.1,
+        "W_O": np.random.randn(d_model, d_model) * 0.1,
+        # LayerNorm 1 (após atenção): gamma e beta
+        "gamma1": np.ones((1, 1, d_model)),
+        "beta1": np.zeros((1, 1, d_model)),
+        # Pesos do FFN
+        "W1": np.random.randn(d_model, d_ff) * 0.1,
+        "b1": np.zeros((1, 1, d_ff)),
+        "W2": np.random.randn(d_ff, d_model) * 0.1,
+        "b2": np.zeros((1, 1, d_model)),
+        # LayerNorm 2 (após FFN): gamma e beta
+        "gamma2": np.ones((1, 1, d_model)),
+        "beta2": np.zeros((1, 1, d_model)),
+    }
+    layers_params.append(params)
+
+print(f"=== Passo 3: Executando Forward Pass com N={N} camadas ===")
+print(f"Shape de entrada: {X.shape}")
+print()
+
+# Forward Pass através das N=6 camadas
+Z = X.copy()  # cópia do tensor de entrada
+
+for i in range(N):
+    p = layers_params[i]
+
+    # 1. Self-Attention
+    X_att = multi_head_attention(Z, p["W_Q"], p["W_K"], p["W_V"], p["W_O"])
+
+    # 2. Add & Norm (residual + LayerNorm após atenção)
+    X_norm1 = add_and_norm(Z, X_att, p["gamma1"], p["beta1"])
+
+    # 3. Feed-Forward Network
+    X_ffn = feed_forward(X_norm1, p["W1"], p["b1"], p["W2"], p["b2"])
+
+    # 4. Add & Norm (residual + LayerNorm após FFN)
+    X_out = add_and_norm(X_norm1, X_ffn, p["gamma2"], p["beta2"])
+
+    # 5. Output vira input da próxima camada
+    Z = X_out
+
+    print(f"  Camada {i+1}/{N} concluída — shape: {Z.shape}")
+
+print()
+print(f"=== Resultado Final ===")
+print(f"Shape do vetor Z (saída do Encoder): {Z.shape}")
+print(f"  -> (batch_size={Z.shape[0]}, seq_length={Z.shape[1]}, d_model={Z.shape[2]})")
+print()
+print("Validação de sanidade:")
+print(f"  Shape entrada X: {X.shape}")
+print(f"  Shape saída  Z: {Z.shape}")
+print(f"  Dimensões preservadas: {X.shape == Z.shape}")
+print()
+print("Amostra dos primeiros 5 valores do token 0 na saída Z:")
+print(f"  {Z[0, 0, :5]}")
+print()
+print("Forward Pass do Transformer Encoder concluído com sucesso!")
