@@ -115,3 +115,27 @@ def multi_head_attention(X, W_Q, W_K, W_V, W_O):
 print("=== Passo 2.1: Scaled Dot-Product Attention implementada ===")
 print(f"  num_heads={num_heads}, d_k={d_k}, d_ff={d_ff}")
 print()
+
+
+# --- 2.4 Layer Normalization ---
+def layer_norm(x, gamma, beta, epsilon=1e-6):
+    """
+    LayerNorm: normaliza na dimensão dos features (último eixo).
+    Output = LayerNorm(x + Sublayer(x))
+    gamma e beta são parâmetros aprendíveis (scale e shift).
+    """
+    mean = np.mean(x, axis=-1, keepdims=True)
+    var = np.var(x, axis=-1, keepdims=True)
+    x_norm = (x - mean) / np.sqrt(var + epsilon)
+    return gamma * x_norm + beta
+
+
+# --- 2.5 Conexão Residual + LayerNorm ---
+def add_and_norm(x, sublayer_output, gamma, beta):
+    """Add & Norm: soma residual seguida de Layer Normalization."""
+    residual = x + sublayer_output
+    return layer_norm(residual, gamma, beta)
+
+
+print("=== Passo 2.2: Conexões Residuais e LayerNorm implementadas ===")
+print()
