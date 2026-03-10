@@ -139,3 +139,24 @@ def add_and_norm(x, sublayer_output, gamma, beta):
 
 print("=== Passo 2.2: Conexões Residuais e LayerNorm implementadas ===")
 print()
+
+
+# --- 2.6 Feed-Forward Network (FFN) ---
+def feed_forward(x, W1, b1, W2, b2):
+    """
+    FFN(x) = max(0, x @ W1 + b1) @ W2 + b2
+    Expande de d_model para d_ff, aplica ReLU, contrai de volta para d_model.
+    """
+    # Primeira transformação linear: (batch, seq, d_model) -> (batch, seq, d_ff)
+    hidden = np.matmul(x, W1) + b1
+
+    # ReLU: max(0, x)
+    hidden = np.maximum(0, hidden)
+
+    # Segunda transformação linear: (batch, seq, d_ff) -> (batch, seq, d_model)
+    output = np.matmul(hidden, W2) + b2
+    return output
+
+
+print("=== Passo 2.3: Feed-Forward Network implementada ===")
+print()
